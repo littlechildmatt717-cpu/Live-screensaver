@@ -20,7 +20,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/src"
           find . -name '*.zip' -not -path './.git/*' -exec unzip -qo {} -d "$RUNNER_TEMP/src" \;
-          FOUND=$(find . "$RUNNER_TEMP/src" -name settings.gradle | head -n 1)
+                    FOUND=$(find "$RUNNER_TEMP/src" . -name settings.gradle | head -n 1)
           if [ -z "$FOUND" ]; then
             echo "::error::No project files found. Upload pet-screensaver.zip to this repository."
             ls -la
