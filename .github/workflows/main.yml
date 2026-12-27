@@ -16,6 +16,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Find the project (unzips it if needed)
+        run: |
+          mkdir -p "$RUNNER_TEMP/src"
+          find . -name '*.zip' -not -path './.git/*' -exec unzip -qo {} -d "$RUNNER_TEMP/src" \;
+          FOUND=$(find . "$RUNNER_TEMP/src" -name settings.gradle | head -n 1)
+          if [ -z "$FOUND" ]; then
+            echo "::error::No project files found. Upload pet-screensaver.zip to this repository."
+            ls -la
+            exit 1
+          fi
+          DIR=$(realpath "$(dirname "$FOUND")")
+          echo "Project found in $DIR"
+          echo "PROJECT_DIR=$DIR" >> "$GITHUB_ENV"
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -26,15 +40,17 @@ jobs:
           gradle-version: '8.13'
 
       - name: Build test APK
+        working-directory: ${{ env.PROJECT_DIR }}
         run: gradle assembleDebug --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
           name: pet-screensaver-test-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
 
       - name: Build signed AAB for Google Play
         if: env.HAS_KEY == 'true'
+        working-directory: ${{ env.PROJECT_DIR }}
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -49,4 +65,4 @@ jobs:
         if: env.HAS_KEY == 'true'
         with:
           name: pet-screensaver-google-play-aab
-          path: app/build/outputs/bundle/release/*.aab
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/bundle/release/*.aab
