@@ -212,7 +212,24 @@ jobs:
           export KEYSTORE_PATH="$RUNNER_TEMP/release.jks"
           printf '%s\n' "$KEYSTORE_BASE64" | sed '/-----/d' | tr -d '\r\n\t ' | base64 --decode > "$KEYSTORE_PATH" || { echo "::error::ANDROID_KEYSTORE_BASE64 is not valid base64 text. Copy it in again."; exit 1; }
           keytool -list -keystore "$KEYSTORE_PATH" -storepass:env KEYSTORE_PASSWORD > /dev/null || { echo "::error::The key file would not open. Check ANDROID_KEYSTORE_PASSWORD and ANDROID_KEYSTORE_BASE64."; exit 1; }
-          keytool -list -keystore "$KEYSTORE_PATH" -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS" > /dev/null || { echo "::error::ANDROID_KEY_ALIAS does not match a key in the key file."; exit 1; }
+          KT() { keytool "$@" -keystore "$KEYSTORE_PATH" -storepass:env KEYSTORE_PASSWORD; }
+          KEY_ALIAS=$(printf '%s' "$KEY_ALIAS" | tr -d '\r\n')
+          if ! KT -list -alias "$KEY_ALIAS" > /dev/null 2>&1; then
+            NAMES=$(KT -list -v 2> /dev/null | sed -n 's/^Alias name: //p')
+            if [ "$(printf '%s\n' "$NAMES" | grep -c .)" != 1 ]; then
+              echo "::error::ANDROID_KEY_ALIAS does not match. The key file has these names:" $NAMES
+              exit 1
+            fi
+            echo "::notice::ANDROID_KEY_ALIAS did not match, so the only key in the file was used: $NAMES"
+            KEY_ALIAS="$NAMES"
+          fi
+          if KT -certreq -alias "$KEY_ALIAS" -keypass:env KEYSTORE_PASSWORD > /dev/null 2>&1; then
+            KEY_PASSWORD="$KEYSTORE_PASSWORD"
+          elif ! KT -certreq -alias "$KEY_ALIAS" -keypass:env KEY_PASSWORD > /dev/null 2>&1; then
+            echo "::error::ANDROID_KEY_PASSWORD is not right for this key."
+            exit 1
+          fi
+          export KEY_ALIAS KEY_PASSWORD
           gradle bundleRelease --no-daemon
 
       - uses: actions/upload-artifact@v4
