@@ -1,0 +1,25 @@
+APP NAME
+Pet Screensaver
+
+SHORT DESCRIPTION
+A live 3D dog or cat on your screen. Throw a frisbee or a ball of string!
+
+FULL DESCRIPTION
+Turn your phone into a home for a playful pet.
+
+Choose a golden dog in a sunny meadow, or a grey tabby cat by a cosy log fire. Then join in:
+
+- Swipe to throw the frisbee and watch your dog leap, catch it and bring it back
+- Swipe to throw the ball of string and watch your cat stalk, pounce and unravel it
+- Tap your pet to stroke them
+- Leave it running and your pet wanders, naps and plays by itself
+- See the time and date at a glance
+
+Set it as your Android screen saver, or just open the app and play. Works offline.
+
+Screen saver settings vary, and some phones do not have them.
+
+DATA SAFETY FORM
+Collects data: No
+Shares data: No
+Ads: No
